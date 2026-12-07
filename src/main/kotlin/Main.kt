@@ -2,22 +2,17 @@ package org.example
 
 import java.math.BigDecimal
 
-class CheckingAccount(id: String, owner: String) : Account(id, owner)
-
 fun main() {
-    val account = CheckingAccount("Account ID", owner = "Account ID")
+    val account = CheckingAccount("Account ID", "Account ID", BigDecimal("100"))
     println(account)
 
-    account.deposit(BigDecimal("50"))
-    account.deposit(BigDecimal("50"))
-    println("Balance: ${account.balance}")
-
+    val negativeBalance = BigDecimal("-10")
     try {
-        account.deposit(BigDecimal("-10"))
+        account.deposit(negativeBalance)
     } catch (e: IllegalArgumentException) {
         println(e.message)
     }
-    println("Balance after -5: ${account.balance}")
+    println("Balance after $negativeBalance: ${account.balance}")
 
     account.withdraw(BigDecimal("50"))
     println("Balance: ${account.balance}")
@@ -28,4 +23,10 @@ fun main() {
         println(e.message)
     }
     println("Balance: ${account.balance}")
+
+    val savingsAccount = SavingsAccount("SavingsAccountID", "SavingsAccountID", BigDecimal("100"), BigDecimal("0.05"))
+    println(savingsAccount)
+
+    savingsAccount.applyInterestRate()
+    println(savingsAccount)
 }
