@@ -23,7 +23,7 @@ class Bank {
         return id
     }
 
-    private fun findAccount(id: String): Account = accounts[id] ?: throw AccountNotFoundException(id)
+    fun findAccount(id: String): Account = accounts[id] ?: throw AccountNotFoundException(id)
 
     fun balanceOf(id: String): BigDecimal = findAccount(id).balance
 
@@ -70,7 +70,7 @@ class Bank {
     }
 
     override fun toString(): String {
-        if (accounts.isEmpty()) return "Bank(accounts=empty)"
+        if (accounts.isEmpty()) return "Currently, there are no open accounts."
 
         return accounts.values.joinToString(
             separator = "\n",

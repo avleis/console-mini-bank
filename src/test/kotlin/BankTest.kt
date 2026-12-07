@@ -39,15 +39,15 @@ class BankTest {
     fun `toString lists all accounts`() {
         assertEquals(
             "Bank accounts:\n" +
-                "Owner=Anya, ID=ACC-1, Balance=0.00\n" +
-                "Owner=Borya, ID=ACC-2, Balance=0.00",
+                "Owner: Anya, ID: ACC-1, Balance: 0.00\n" +
+                "Owner: Borya, ID: ACC-2, Balance: 0.00",
             bank.toString()
         )
     }
 
     @Test
     fun `toString of empty bank`() {
-        assertEquals("Bank(accounts=empty)", Bank().toString())
+        assertEquals("Currently, there are no open accounts.", Bank().toString())
     }
 
     // --- unknown account ---

@@ -36,7 +36,7 @@ abstract class Account(val id: String, val owner: String) {
         balance = (balance - amount).setScale(2, RoundingMode.HALF_EVEN)
     }
 
-    override fun toString() = "Owner=$owner, ID=$id, Balance=$balance"
+    override fun toString() = "Owner: $owner, ID: $id, Balance: $balance"
 }
 
 class CheckingAccount(id: String, owner: String) : Account(id, owner)

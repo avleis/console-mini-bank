@@ -24,7 +24,7 @@ class AccountTest {
 
     @Test
     fun `toString shows owner, id and balance`() {
-        assertEquals("Owner=Anya, ID=ACC-1, Balance=10.00", checking("10").toString())
+        assertEquals("Owner: Anya, ID: ACC-1, Balance: 10.00", checking("10").toString())
     }
 
     // --- deposit ---
