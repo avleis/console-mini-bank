@@ -10,7 +10,7 @@ abstract class Account (val id: String, val owner: String) {
     var balance: BigDecimal = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_EVEN)
         protected set
 
-    override fun toString() = "Owner: $owner, ID: $id, Balance: $balance"
+    override fun toString() = "Owner: $owner\nID: $id\nBalance: $balance"
 
     private fun validateAmount(amount: BigDecimal) {
         if (amount <= BigDecimal.ZERO) {

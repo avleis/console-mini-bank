@@ -35,4 +35,10 @@ fun main() {
     val bank = Bank()
     println(bank.openAccount(AccountType.CHECKING, "Anya"))  // ACC-1
     println(bank.openAccount(AccountType.SAVINGS, "Borya"))  // ACC-2
+
+    println(bank.balanceOf("ACC-1"))
+    bank.depositOf("ACC-1", BigDecimal("100"))
+    println(bank.balanceOf("ACC-1"))
+    bank.withdrawOf("ACC-1", BigDecimal("50"))
+    println(bank.balanceOf("ACC-1"))
 }
