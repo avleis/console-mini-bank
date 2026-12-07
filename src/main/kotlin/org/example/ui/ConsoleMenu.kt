@@ -1,4 +1,4 @@
-package org.example
+package org.example.ui
 
 class ConsoleMenu(
     val title: String,

@@ -1,3 +1,3 @@
-package org.example
+package org.example.model
 
 enum class AccountType { CHECKING, SAVINGS }

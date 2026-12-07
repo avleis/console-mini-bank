@@ -1,5 +1,7 @@
-package org.example
+package org.example.service
 
+import org.example.exception.AccountNotFoundException
+import org.example.model.*
 import java.math.BigDecimal
 
 class Bank {

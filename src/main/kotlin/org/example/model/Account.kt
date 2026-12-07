@@ -1,5 +1,6 @@
-package org.example
+package org.example.model
 
+import org.example.exception.InsufficientFundsException
 import java.math.BigDecimal
 import java.math.RoundingMode
 

@@ -1,5 +1,8 @@
-package org.example
+package org.example.service
 
+import org.example.exception.AccountNotFoundException
+import org.example.exception.InsufficientFundsException
+import org.example.model.*
 import java.math.BigDecimal
 import kotlin.test.BeforeTest
 import kotlin.test.Test
