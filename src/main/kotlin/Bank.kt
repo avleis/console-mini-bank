@@ -6,6 +6,7 @@ import java.util.UUID
 
 class Bank {
     private val accounts: MutableMap<String, Account> = mutableMapOf()
+    private val transactions = mutableListOf<Transaction>()
     private var nextId = 1
 
     fun openAccount(type: AccountType, owner: String): String {
@@ -28,9 +29,17 @@ class Bank {
 
     fun balanceOf(id: String): BigDecimal = findAccount(id).balance
 
-    fun depositOf(id: String, amount: BigDecimal) = findAccount(id).deposit(amount)
+    fun depositOf(id: String, amount: BigDecimal) {
+        findAccount(id).deposit(amount)
+        transactions.add(Deposit(id, amount))
+    }
 
-    fun withdrawOf(id: String, amount: BigDecimal) = findAccount(id).withdraw(amount)
+    fun withdrawOf(id: String, amount: BigDecimal) {
+        findAccount(id).withdraw(amount)
+        transactions.add(Withdraw(id, amount))
+    }
+
+    fun allTransactions(): List<Transaction> = transactions.toList()
 
     override fun toString(): String {
         if (accounts.isEmpty()) return "Bank(accounts=empty)"
