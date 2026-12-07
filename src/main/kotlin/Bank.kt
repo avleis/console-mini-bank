@@ -37,6 +37,16 @@ class Bank {
         transactions.add(Withdraw(id, amount))
     }
 
+    fun transfer(fromId: String, toId: String, amount: BigDecimal) {
+        if (fromId == toId) throw IllegalArgumentException("fromId $fromId does not match toId $toId")
+
+        if (balanceOf(fromId) >= amount) {
+            findAccount(fromId).withdraw(amount)
+            findAccount(toId).deposit(amount)
+            transactions.add(Transfer(fromId, toId, amount))
+        }
+    }
+
     fun allTransactions(): List<Transaction> = transactions.toList()
 
     override fun toString(): String {

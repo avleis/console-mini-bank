@@ -8,11 +8,11 @@ fun main() {
     println(bank.openAccount(AccountType.SAVINGS, "Borya"))  // ACC-2
     println(bank)
 
-    println(bank.balanceOf("ACC-1"))
+    println(bank.balanceOf("ACC-1")) // 0
     bank.deposit("ACC-1", BigDecimal("100"))
-    println(bank.balanceOf("ACC-1"))
+    println(bank.balanceOf("ACC-1")) // Balance 100
     bank.withdraw("ACC-1", BigDecimal("50"))
-    println(bank.balanceOf("ACC-1"))
+    println(bank.balanceOf("ACC-1")) // Balance 50
 
     try {
         bank.withdraw("ACC-1", BigDecimal("150"))
@@ -20,5 +20,10 @@ fun main() {
         println(e.message)
     }
 
+    println(bank.allTransactions())
+
+    bank.transfer("ACC-1", "ACC-2", BigDecimal("50"))
+    println(bank.balanceOf("ACC-1"))
+    println(bank.balanceOf("ACC-2"))
     println(bank.allTransactions())
 }
