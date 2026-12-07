@@ -27,6 +27,6 @@ fun main() {
     val savingsAccount = SavingsAccount("SavingsAccountID", "SavingsAccountID", BigDecimal("100"), BigDecimal("0.05"))
     println(savingsAccount)
 
-    savingsAccount.applyInterestRate()
+    savingsAccount.applyInterest()
     println(savingsAccount)
 }

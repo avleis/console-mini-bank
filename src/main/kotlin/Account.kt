@@ -7,7 +7,7 @@ abstract class Account (val id: String, val owner: String, val initialBalance: B
     var balance: BigDecimal = initialBalance.setScale(2, RoundingMode.HALF_EVEN)
         protected set
 
-    override fun toString() = "$owner id: $id balance: $balance:"
+    override fun toString() = "$owner id: $id balance: $balance"
 
     private fun validateAmount(amount: BigDecimal) {
         if (amount <= BigDecimal.ZERO) {
@@ -30,7 +30,7 @@ abstract class Account (val id: String, val owner: String, val initialBalance: B
         if (amount > balance) {
             throw InsufficientFundsException(
                 accountId = id,
-                requested = amount.toString(),
+                requested = amount,
                 available = balance
             )
         }
@@ -42,7 +42,7 @@ abstract class Account (val id: String, val owner: String, val initialBalance: B
 class CheckingAccount(id: String, owner: String, initialBalance: BigDecimal) : Account(id, owner, initialBalance)
 
 class SavingsAccount(id : String, owner: String, initialBalance: BigDecimal, val interestRate: BigDecimal) : Account(id, owner, initialBalance) {
-    fun applyInterestRate() {
+    fun applyInterest() {
         balance = (balance + balance * interestRate).setScale(2, RoundingMode.HALF_EVEN)
     }
 }
