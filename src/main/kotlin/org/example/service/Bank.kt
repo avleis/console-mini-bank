@@ -25,7 +25,7 @@ class Bank {
         return id
     }
 
-    fun findAccount(id: String): Account = accounts[id] ?: throw AccountNotFoundException(id)
+    private fun findAccount(id: String): Account = accounts[id] ?: throw AccountNotFoundException(id)
 
     fun balanceOf(id: String): BigDecimal = findAccount(id).balance
 
@@ -56,14 +56,17 @@ class Bank {
             is Transfer -> "Transfer from ${transaction.fromId} to ${transaction.toId}: ${transaction.amount.setScale(2)}"
         }
 
-    fun getTransactionHistory(accountId: String): List<Transaction> =
-        transactions.filter { transaction ->
+    fun getTransactionHistory(accountId: String): List<Transaction> {
+        findAccount(accountId)
+
+        return transactions.filter { transaction ->
             when (transaction) {
                 is Deposit -> transaction.accountId == accountId
                 is Withdraw -> transaction.accountId == accountId
                 is Transfer -> transaction.fromId == accountId || transaction.toId == accountId
             }
         }
+    }
 
     fun applyInterestToAll() {
         accounts.values

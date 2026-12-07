@@ -62,7 +62,6 @@ fun main() {
                 }
                 "Transaction history" -> {
                     val id = readText("Account ID: ")
-                    bank.findAccount(id)
                     val history = bank.getTransactionHistory(id)
                     if (history.isEmpty()) println("No transactions for $id")
                     else history.forEach { println(bank.describe(it)) }

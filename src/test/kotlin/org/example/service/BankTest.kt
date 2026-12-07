@@ -63,7 +63,7 @@ class BankTest {
 
         assertFailsWith<AccountNotFoundException> { bank.deposit("ACC-99", BigDecimal("10")) }
         assertFailsWith<AccountNotFoundException> { bank.withdraw("ACC-99", BigDecimal("10")) }
-        assertTrue(bank.getTransactionHistory("ACC-99").isEmpty())
+        assertFailsWith<AccountNotFoundException> { bank.getTransactionHistory("ACC-99") }
     }
 
     // --- deposit / withdraw ---
