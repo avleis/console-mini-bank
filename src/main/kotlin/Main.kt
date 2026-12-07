@@ -1,21 +1,6 @@
 package org.example
 
 import java.math.BigDecimal
-import java.math.RoundingMode
-
-abstract class Account (val id: String, val owner: String){
-    var balance: BigDecimal = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_EVEN)
-        private set
-
-    override fun toString() = "$owner id: $id balance: $balance:"
-
-    fun deposit(amount: BigDecimal) {
-        if (amount <= BigDecimal.ZERO) {
-            throw IllegalArgumentException("Amount must be positive, got $amount")
-        }
-        balance = (balance + amount).setScale(2, RoundingMode.HALF_EVEN)
-    }
-}
 
 class CheckingAccount(id: String, owner: String) : Account(id, owner)
 
@@ -23,14 +8,24 @@ fun main() {
     val account = CheckingAccount("Account ID", owner = "Account ID")
     println(account)
 
-    account.deposit(BigDecimal("0.10"))
-    account.deposit(BigDecimal("0.20"))
+    account.deposit(BigDecimal("50"))
+    account.deposit(BigDecimal("50"))
     println("Balance: ${account.balance}")
 
     try {
-        account.deposit(BigDecimal("-5"))
+        account.deposit(BigDecimal("-10"))
     } catch (e: IllegalArgumentException) {
-        println("Error: ${e.message}")
+        println(e.message)
     }
     println("Balance after -5: ${account.balance}")
+
+    account.withdraw(BigDecimal("50"))
+    println("Balance: ${account.balance}")
+
+    try {
+        account.withdraw(BigDecimal("150"))
+    } catch (e: InsufficientFundsException) {
+        println(e.message)
+    }
+    println("Balance: ${account.balance}")
 }
