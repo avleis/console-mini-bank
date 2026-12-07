@@ -4,8 +4,8 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 import java.util.UUID
 
-abstract class Account (val owner: String) {
-    val id: String = UUID.randomUUID().toString().replace("-", "").take(8)
+abstract class Account (val id: String, val owner: String) {
+    // val id: String = UUID.randomUUID().toString().replace("-", "").take(8)
 
     var balance: BigDecimal = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_EVEN)
         protected set
@@ -42,9 +42,10 @@ abstract class Account (val owner: String) {
     }
 }
 
-class CheckingAccount(owner: String) : Account(owner)
+class CheckingAccount(id: String, owner: String) : Account(id, owner)
 
-class SavingsAccount(owner: String, val interestRate: BigDecimal) : Account(owner) {
+class SavingsAccount(id: String, owner: String, val interestRate: BigDecimal) : Account(id, owner) {
+    init { require(interestRate >= BigDecimal.ZERO) }
     fun applyInterest() {
         balance = (balance + balance * interestRate).setScale(2, RoundingMode.HALF_EVEN)
     }
