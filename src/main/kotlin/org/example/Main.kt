@@ -7,6 +7,7 @@ import org.example.service.Bank
 import org.example.ui.ConsoleMenu
 import org.example.ui.readAmount
 import org.example.ui.readText
+import org.example.ui.readTypeAccount
 
 val menuOption = listOf(
     "Open account",
@@ -33,13 +34,10 @@ fun main() {
         try {
             when (input) {
                 "Open account" -> {
-                    val types = AccountType.entries
-                    types.forEachIndexed { index, type -> println("${index + 1} - $type") }
-                    val type = types.getOrNull((readText("Account type: ").toIntOrNull() ?: 0) - 1)
-                        ?: throw IllegalArgumentException("Unknown account type")
+                    val type = readTypeAccount()
                     val owner = readText("Enter your owner name: ")
-                    bank.openAccount(type, owner)
-                    println("Successfully opened account")
+                    val id = bank.openAccount(type, owner)
+                    println("Opened $type account $id for $owner")
                 }
                 "Deposit" -> {
                     val id = readText("Account ID: ")

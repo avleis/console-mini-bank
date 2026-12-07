@@ -1,8 +1,9 @@
 package org.example.ui
 
 import java.math.BigDecimal
+import org.example.model.AccountType
 
-public fun readText(prompt: String): String {
+fun readText(prompt: String): String {
     while (true) {
         print(prompt)
         val text = readln().trim()
@@ -11,6 +12,14 @@ public fun readText(prompt: String): String {
     }
 }
 
-public fun readAmount(): BigDecimal =
+fun readAmount(): BigDecimal =
     readText("Amount: ").replace(',', '.').toBigDecimalOrNull()
         ?: throw IllegalArgumentException("Amount must be a number")
+
+
+fun readTypeAccount(): AccountType {
+    AccountType.entries.forEachIndexed { index, type -> println("${index + 1} - $type") }
+
+    return AccountType.entries.getOrNull((readText("Account type: ").toIntOrNull() ?: 0) - 1)
+        ?: throw IllegalArgumentException("Unknown account type")
+}
