@@ -16,6 +16,10 @@ abstract class Account(val id: String, val owner: String) {
         if (amount.stripTrailingZeros().scale() > 2) {
             throw IllegalArgumentException("Amount must have at most 2 decimal places, got $amount")
         }
+
+        if (amount > BigDecimal("1000000000")) {
+            throw IllegalArgumentException("Amount must be less than 1,000,000,000, got $amount")
+        }
     }
 
     fun deposit(amount: BigDecimal) {
