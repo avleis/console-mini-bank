@@ -2,7 +2,6 @@ package org.example
 
 import java.math.BigDecimal
 import java.math.RoundingMode
-import java.util.UUID
 
 abstract class Account(val id: String, val owner: String) {
     var balance: BigDecimal = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_EVEN)

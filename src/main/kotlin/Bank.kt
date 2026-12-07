@@ -38,20 +38,24 @@ class Bank {
     }
 
     fun transfer(fromId: String, toId: String, amount: BigDecimal) {
-        if (fromId == toId) throw IllegalArgumentException("fromId $fromId does not match toId $toId")
+        if (fromId == toId) throw IllegalArgumentException("Cannot transfer to the same account $fromId")
 
-        if (balanceOf(fromId) >= amount) {
-            findAccount(fromId).withdraw(amount)
-            findAccount(toId).deposit(amount)
+        try {
+            val from = findAccount(fromId)
+            val to = findAccount(toId)
+            from.withdraw(amount)
+            to.deposit(amount)
             transactions.add(Transfer(fromId, toId, amount))
+        } catch (e: InsufficientFundsException) {
+            println("Account $fromId didn't have enough funds for $toId")
         }
     }
 
     fun describe(transaction: Transaction): String =
         when (transaction) {
-            is Deposit -> "Deposit ${transaction.accountId}: ${transaction.amount}"
-            is Withdraw -> "Withdraw ${transaction.accountId}: ${transaction.amount}"
-            is Transfer -> "Transfer from ${transaction.fromId} to ${transaction.toId}: ${transaction.amount}"
+            is Deposit -> "Deposit ${transaction.accountId}: ${transaction.amount.setScale(2)}"
+            is Withdraw -> "Withdraw ${transaction.accountId}: ${transaction.amount.setScale(2)}"
+            is Transfer -> "Transfer from ${transaction.fromId} to ${transaction.toId}: ${transaction.amount.setScale(2)}"
         }
 
     fun getTransactionHistory(accountId: String): List<Transaction> =
