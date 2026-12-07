@@ -3,7 +3,8 @@ package org.example
 import java.math.BigDecimal
 
 fun main() {
-    val account = CheckingAccount("Account ID", "Account ID")
+    val account = CheckingAccount("root")
+    account.deposit(BigDecimal("100"))
     println(account)
 
     val negativeBalance = BigDecimal("-10")
@@ -24,7 +25,8 @@ fun main() {
     }
     println("Balance: ${account.balance}")
 
-    val savingsAccount = SavingsAccount("SavingsAccountID", "SavingsAccountID", BigDecimal("0.05"))
+    val savingsAccount = SavingsAccount("root", BigDecimal("0.05"))
+    savingsAccount.deposit(BigDecimal("100"))
     println(savingsAccount)
 
     savingsAccount.applyInterest()
