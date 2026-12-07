@@ -43,7 +43,7 @@ class CheckingAccount(id: String, owner: String) : Account(id, owner)
 
 class SavingsAccount(id: String, owner: String, val interestRate: BigDecimal) : Account(id, owner) {
     init {
-        require(interestRate >= BigDecimal.ZERO) { "Amount must be positive, got $interestRate" }
+        require(interestRate >= BigDecimal.ZERO) { "Interest rate must be non-negative, got $interestRate" }
     }
 
     fun applyInterest() {
