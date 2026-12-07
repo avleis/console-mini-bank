@@ -25,7 +25,7 @@ class ConsoleMenu(
         while (true) {
             print(prompt)
             try {
-                when (val choice = readln().trim().toInt()) {
+                when (val choice = readLineOrExit().trim().toInt()) {
                     0 -> return exitOption
                     in 1..options.size -> return options[choice - 1]
                     else -> println("Invalid option.")
