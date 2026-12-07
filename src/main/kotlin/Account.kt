@@ -5,12 +5,8 @@ import java.math.RoundingMode
 import java.util.UUID
 
 abstract class Account (val id: String, val owner: String) {
-    // val id: String = UUID.randomUUID().toString().replace("-", "").take(8)
-
     var balance: BigDecimal = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_EVEN)
         protected set
-
-    override fun toString() = "Owner: $owner\nID: $id\nBalance: $balance"
 
     private fun validateAmount(amount: BigDecimal) {
         if (amount <= BigDecimal.ZERO) {
@@ -40,6 +36,8 @@ abstract class Account (val id: String, val owner: String) {
 
         balance = (balance - amount).setScale(2, RoundingMode.HALF_EVEN)
     }
+
+    override fun toString() = "Owner=$owner, ID=$id, Balance=$balance"
 }
 
 class CheckingAccount(id: String, owner: String) : Account(id, owner)

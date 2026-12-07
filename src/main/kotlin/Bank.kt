@@ -9,6 +9,7 @@ class Bank {
     private var nextId = 1
 
     fun openAccount(type: AccountType, owner: String): String {
+        // val id: String = UUID.randomUUID().toString().replace("-", "").take(8)
         val id = "ACC-${nextId++}"
         val account = when (type) {
             AccountType.CHECKING -> {
@@ -29,4 +30,13 @@ class Bank {
     fun depositOf(id: String, amount: BigDecimal) = findAccount(id).deposit(amount)
 
     fun withdrawOf(id: String, amount: BigDecimal) = findAccount(id).withdraw(amount)
+
+    override fun toString(): String {
+        if (accounts.isEmpty()) return "Bank(accounts=empty)"
+
+        return accounts.values.joinToString(
+            separator = "\n",
+            prefix = "Bank accounts:\n"
+        )
+    }
 }

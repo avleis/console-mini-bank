@@ -35,6 +35,7 @@ fun main() {
     val bank = Bank()
     println(bank.openAccount(AccountType.CHECKING, "Anya"))  // ACC-1
     println(bank.openAccount(AccountType.SAVINGS, "Borya"))  // ACC-2
+    println(bank)
 
     println(bank.balanceOf("ACC-1"))
     bank.depositOf("ACC-1", BigDecimal("100"))
