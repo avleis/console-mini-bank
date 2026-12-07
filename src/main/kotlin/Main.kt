@@ -31,4 +31,8 @@ fun main() {
 
     savingsAccount.applyInterest()
     println(savingsAccount)
+
+    val bank = Bank()
+    println(bank.openAccount(AccountType.CHECKING, "Anya"))  // ACC-1
+    println(bank.openAccount(AccountType.SAVINGS, "Borya"))  // ACC-2
 }
