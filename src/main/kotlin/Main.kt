@@ -25,7 +25,12 @@ fun main() {
     println("------------------------------")
 
     bank.transfer("ACC-1", "ACC-2", BigDecimal("50"))
+    try {
+        bank.transfer("ACC-1", "ACC-2", BigDecimal("50"))
+    } catch (e: InsufficientFundsException) {
+        println(e.message)
 
+    }
     bank.deposit("ACC-1", BigDecimal("50"))
     bank.withdraw("ACC-1", BigDecimal("20"))
 

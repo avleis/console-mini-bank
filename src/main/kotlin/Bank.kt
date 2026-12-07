@@ -40,15 +40,11 @@ class Bank {
     fun transfer(fromId: String, toId: String, amount: BigDecimal) {
         if (fromId == toId) throw IllegalArgumentException("Cannot transfer to the same account $fromId")
 
-        try {
-            val from = findAccount(fromId)
-            val to = findAccount(toId)
-            from.withdraw(amount)
-            to.deposit(amount)
-            transactions.add(Transfer(fromId, toId, amount))
-        } catch (e: IllegalArgumentException) {
-            println("Account $fromId didn't have enough funds for $toId")
-        }
+        val from = findAccount(fromId)
+        val to = findAccount(toId)
+        from.withdraw(amount)
+        to.deposit(amount)
+        transactions.add(Transfer(fromId, toId, amount))
     }
 
     fun describe(transaction: Transaction): String =
