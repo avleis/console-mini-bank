@@ -46,7 +46,7 @@ class Bank {
             from.withdraw(amount)
             to.deposit(amount)
             transactions.add(Transfer(fromId, toId, amount))
-        } catch (e: InsufficientFundsException) {
+        } catch (e: IllegalArgumentException) {
             println("Account $fromId didn't have enough funds for $toId")
         }
     }
