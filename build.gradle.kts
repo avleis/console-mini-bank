@@ -1,5 +1,6 @@
 plugins {
     kotlin("jvm") version "2.4.21"
+    application
 }
 
 group = "org.example"
@@ -15,6 +16,14 @@ dependencies {
 
 kotlin {
     jvmToolchain(25)
+}
+
+application {
+    mainClass = "org.example.MainKt"
+}
+
+tasks.named<JavaExec>("run") {
+    standardInput = System.`in`
 }
 
 tasks.test {
