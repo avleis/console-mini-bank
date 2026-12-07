@@ -42,4 +42,8 @@ fun main() {
     println(bank.balanceOf("ACC-1"))
     bank.withdrawOf("ACC-1", BigDecimal("50"))
     println(bank.balanceOf("ACC-1"))
+
+    println(bank.withdrawOf("ACC-1", BigDecimal("150")))
+
+    println(bank.allTransactions())
 }
