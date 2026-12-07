@@ -18,7 +18,7 @@ abstract class Account(val id: String, val owner: String) {
         }
 
         if (amount > BigDecimal("1000000000")) {
-            throw IllegalArgumentException("Amount must be less than 1,000,000,000, got $amount")
+            throw IllegalArgumentException("Amount must be at most 1,000,000,000, got $amount")
         }
     }
 
