@@ -32,4 +32,8 @@ fun main() {
     println("------------------------------")
     bank.getTransactionHistory("ACC-1").forEach { println(bank.describe(it)) }
     println("------------------------------")
+
+    bank.applyInterestToAll()
+    println(bank.balanceOf("ACC-1"))
+    println(bank.balanceOf("ACC-2"))
 }

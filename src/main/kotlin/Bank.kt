@@ -63,6 +63,12 @@ class Bank {
             }
         }
 
+    fun applyInterestToAll() {
+        accounts.values
+            .filterIsInstance<SavingsAccount>()
+            .forEach { it.applyInterest() }
+    }
+
     override fun toString(): String {
         if (accounts.isEmpty()) return "Bank(accounts=empty)"
 
