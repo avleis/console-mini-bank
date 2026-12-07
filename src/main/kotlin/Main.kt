@@ -9,13 +9,13 @@ fun main() {
     println(bank)
 
     println(bank.balanceOf("ACC-1"))
-    bank.depositOf("ACC-1", BigDecimal("100"))
+    bank.deposit("ACC-1", BigDecimal("100"))
     println(bank.balanceOf("ACC-1"))
-    bank.withdrawOf("ACC-1", BigDecimal("50"))
+    bank.withdraw("ACC-1", BigDecimal("50"))
     println(bank.balanceOf("ACC-1"))
 
     try {
-        bank.withdrawOf("ACC-1", BigDecimal("150"))
+        bank.withdraw("ACC-1", BigDecimal("150"))
     } catch (e: InsufficientFundsException) {
         println(e.message)
     }

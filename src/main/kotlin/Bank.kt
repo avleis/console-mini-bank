@@ -1,8 +1,6 @@
 package org.example
 
 import java.math.BigDecimal
-import java.time.temporal.TemporalAmount
-import java.util.UUID
 
 class Bank {
     private val accounts: MutableMap<String, Account> = mutableMapOf()
@@ -29,12 +27,12 @@ class Bank {
 
     fun balanceOf(id: String): BigDecimal = findAccount(id).balance
 
-    fun depositOf(id: String, amount: BigDecimal) {
+    fun deposit(id: String, amount: BigDecimal) {
         findAccount(id).deposit(amount)
         transactions.add(Deposit(id, amount))
     }
 
-    fun withdrawOf(id: String, amount: BigDecimal) {
+    fun withdraw(id: String, amount: BigDecimal) {
         findAccount(id).withdraw(amount)
         transactions.add(Withdraw(id, amount))
     }
