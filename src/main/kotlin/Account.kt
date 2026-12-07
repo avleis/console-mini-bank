@@ -3,8 +3,8 @@ package org.example
 import java.math.BigDecimal
 import java.math.RoundingMode
 
-abstract class Account (val id: String, val owner: String, val initialBalance: BigDecimal) {
-    var balance: BigDecimal = initialBalance.setScale(2, RoundingMode.HALF_EVEN)
+abstract class Account (val id: String, val owner: String) {
+    var balance: BigDecimal = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_EVEN)
         protected set
 
     override fun toString() = "$owner id: $id balance: $balance"
@@ -39,9 +39,9 @@ abstract class Account (val id: String, val owner: String, val initialBalance: B
     }
 }
 
-class CheckingAccount(id: String, owner: String, initialBalance: BigDecimal) : Account(id, owner, initialBalance)
+class CheckingAccount(id: String, owner: String) : Account(id, owner)
 
-class SavingsAccount(id : String, owner: String, initialBalance: BigDecimal, val interestRate: BigDecimal) : Account(id, owner, initialBalance) {
+class SavingsAccount(id : String, owner: String, val interestRate: BigDecimal) : Account(id, owner) {
     fun applyInterest() {
         balance = (balance + balance * interestRate).setScale(2, RoundingMode.HALF_EVEN)
     }
