@@ -21,7 +21,7 @@ fun main() {
     }
 
     println("------------------------------")
-    bank.getHistoryTransactions("ACC-1").forEach { println(bank.describe(it)) }
+    bank.getTransactionHistory("ACC-1").forEach { println(bank.describe(it)) }
     println("------------------------------")
 
     bank.transfer("ACC-1", "ACC-2", BigDecimal("50"))
@@ -30,6 +30,6 @@ fun main() {
     bank.withdraw("ACC-1", BigDecimal("20"))
 
     println("------------------------------")
-    bank.getHistoryTransactions("ACC-1").forEach { println(bank.describe(it)) }
+    bank.getTransactionHistory("ACC-1").forEach { println(bank.describe(it)) }
     println("------------------------------")
 }

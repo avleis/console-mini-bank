@@ -54,7 +54,7 @@ class Bank {
             is Transfer -> "Transfer from ${transaction.fromId} to ${transaction.toId}: ${transaction.amount}"
         }
 
-    fun getHistoryTransactions(accountId: String): List<Transaction> =
+    fun getTransactionHistory(accountId: String): List<Transaction> =
         transactions.filter { transaction ->
             when (transaction) {
                 is Deposit -> transaction.accountId == accountId
