@@ -47,7 +47,21 @@ class Bank {
         }
     }
 
-    fun allTransactions(): List<Transaction> = transactions.toList()
+    fun describe(transaction: Transaction): String =
+        when (transaction) {
+            is Deposit -> "Deposit ${transaction.accountId}: ${transaction.amount}"
+            is Withdraw -> "Withdraw ${transaction.accountId}: ${transaction.amount}"
+            is Transfer -> "Transfer from ${transaction.fromId} to ${transaction.toId}: ${transaction.amount}"
+        }
+
+    fun getHistoryTransactions(accountId: String): List<Transaction> =
+        transactions.filter { transaction ->
+            when (transaction) {
+                is Deposit -> transaction.accountId == accountId
+                is Withdraw -> transaction.accountId == accountId
+                is Transfer -> transaction.fromId == accountId || transaction.toId == accountId
+            }
+        }
 
     override fun toString(): String {
         if (accounts.isEmpty()) return "Bank(accounts=empty)"

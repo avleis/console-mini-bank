@@ -20,10 +20,16 @@ fun main() {
         println(e.message)
     }
 
-    println(bank.allTransactions())
+    println("------------------------------")
+    bank.getHistoryTransactions("ACC-1").forEach { println(bank.describe(it)) }
+    println("------------------------------")
 
     bank.transfer("ACC-1", "ACC-2", BigDecimal("50"))
-    println(bank.balanceOf("ACC-1"))
-    println(bank.balanceOf("ACC-2"))
-    println(bank.allTransactions())
+
+    bank.deposit("ACC-1", BigDecimal("50"))
+    bank.withdraw("ACC-1", BigDecimal("20"))
+
+    println("------------------------------")
+    bank.getHistoryTransactions("ACC-1").forEach { println(bank.describe(it)) }
+    println("------------------------------")
 }
