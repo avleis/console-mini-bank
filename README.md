@@ -5,7 +5,7 @@
 ![Gradle](https://img.shields.io/badge/Gradle-9.8.0-02303A?logo=gradle&logoColor=white)
 ![JUnit 5](https://img.shields.io/badge/tests-JUnit%205-25A162?logo=junit5&logoColor=white)
 
-A small bank that runs in the terminal. You open checking and savings accounts, deposit and withdraw money, transfer it between accounts and check each account's history, all from a numbered menu.
+A small bank that runs in the terminal. You open checking, savings and credit accounts, deposit and withdraw money, transfer it between accounts and check each account's history, all from a numbered menu.
 
 I built it while learning Kotlin. Most of the work went into exact money arithmetic and into handling bad input without crashing.
 
@@ -29,9 +29,9 @@ You can also open the project in IntelliJ IDEA and run `main()` in `src/main/kot
 |---|---|---|---|
 | 1 | Open account | account type, owner's name | a new account with the next free number: `ACC-1`, `ACC-2`, … |
 | 2 | Deposit | account number, amount | the money is added and the new balance is printed |
-| 3 | Withdraw | account number, amount | the money is taken out if the balance covers it |
+| 3 | Withdraw | account number, amount | the money is taken out if the balance covers it (for a credit account, the balance plus the spending limit) |
 | 4 | Transfer | sender, receiver, amount | the money moves between two different accounts |
-| 5 | Balance | account number | the current balance |
+| 5 | Balance | account number | the current balance; for a credit account also the spending limit left |
 | 6 | Transaction history | account number | the account's deposits, withdrawals and transfers, oldest first |
 | 7 | Apply interest | nothing | 5% is added to every savings account |
 | 8 | List accounts | nothing | every account with its owner and balance |
@@ -59,6 +59,7 @@ Console Bank
 Choose option: 1
 1 - CHECKING
 2 - SAVINGS
+3 - CREDIT
 Account type: 1
 Enter your owner name: Anya
 Opened CHECKING account ACC-1 for Anya
@@ -66,6 +67,7 @@ Opened CHECKING account ACC-1 for Anya
 Choose option: 1
 1 - CHECKING
 2 - SAVINGS
+3 - CREDIT
 Account type: 2
 Enter your owner name: Borya
 Opened SAVINGS account ACC-2 for Borya
@@ -109,6 +111,24 @@ Choose option: 0
 Goodbye!
 ```
 
+## Credit accounts
+
+A credit account comes with a spending limit of 1,500. The balance never goes below zero; when a withdrawal or an outgoing transfer is bigger than the balance, the balance is used up first and the rest comes out of the spending limit.
+
+A deposit to a credit account pays off the debt first. Only the part left over after the spending limit is back to 1,500 is added to the balance. Here `ACC-3` is a new credit account:
+
+```text
+Choose option: 3
+Account ID: ACC-3
+Amount: 200
+Done. Balance of ACC-3: 0.00 and Spending limit: 1300.00
+
+Choose option: 2
+Account ID: ACC-3
+Amount: 250
+Done. Balance of ACC-3: 50.00 and Spending limit: 1500.00
+```
+
 ## How money is handled
 
 - Amounts are `BigDecimal`, parsed from the text you type, never `Double`. So `0.10 + 0.20` is exactly `0.30`, not `0.30000000000000004`.
@@ -123,8 +143,7 @@ Goodbye!
 src/main/kotlin/org/example/
 ├── Main.kt               the menu loop
 ├── model/
-│   ├── Account.kt        Account, CheckingAccount, SavingsAccount
-│   ├── AccountType.kt    CHECKING and SAVINGS
+│   ├── Account.kt        AccountType, Account, CheckingAccount, SavingsAccount, CreditAccount
 │   └── Transaction.kt    Deposit, Withdraw, Transfer
 ├── service/
 │   └── Bank.kt           accounts, operations, history
@@ -145,7 +164,7 @@ classDiagram
         +deposit(id, amount)
         +withdraw(id, amount)
         +transfer(fromId, toId, amount)
-        +balanceOf(id) BigDecimal
+        +balanceOf(id) String
         +getTransactionHistory(accountId) List~Transaction~
         +applyInterestToAll()
     }
@@ -154,6 +173,7 @@ classDiagram
         +id: String
         +owner: String
         +balance: BigDecimal
+        +checkBalance() String
         +deposit(amount)
         +withdraw(amount)
     }
@@ -161,6 +181,10 @@ classDiagram
     class SavingsAccount {
         +interestRate: BigDecimal
         +applyInterest()
+    }
+    class CreditAccount {
+        +creditLimit: BigDecimal
+        +spendingLimit: BigDecimal
     }
     class Transaction {
         <<sealed>>
@@ -181,12 +205,13 @@ classDiagram
     Bank "1" *-- "*" Transaction : records
     Account <|-- CheckingAccount
     Account <|-- SavingsAccount
+    Account <|-- CreditAccount
     Transaction <|-- Deposit
     Transaction <|-- Withdraw
     Transaction <|-- Transfer
 ```
 
-`Bank` is the only class the menu talks to. It keeps the accounts in a map keyed by number, gives out numbers from a counter and appends every successful operation to the transaction list. An account's balance can be read from outside, but only `Account` and its subclasses can change it (`protected set`).
+`Bank` is the only class the menu talks to. It keeps the accounts in a map keyed by number, gives out numbers from a counter and appends every successful operation to the transaction list. An account's balance can be read from outside, but only `Account` and its subclasses can change it (`protected set`). `CreditAccount` overrides `deposit`, `withdraw` and `checkBalance` to work with the spending limit.
 
 `Transaction` is a sealed class, so the history filter and the code that prints a transaction use `when` without an `else` branch. If a new kind of transaction is added, the compiler points to every place that has to handle it.
 
@@ -200,8 +225,8 @@ When a check fails, the code throws an exception: `InsufficientFundsException`, 
 
 | Test class | What it checks |
 |---|---|
-| `AccountTest` | deposits, withdrawals, rounding, amount validation, interest |
-| `BankTest` | account numbers, transfers, what goes into the history, interest for savings accounts only |
+| `AccountTest` | deposits, withdrawals, rounding, amount validation, interest, credit account spending limit and debt repayment |
+| `BankTest` | account numbers, transfers, what goes into the history, interest for savings accounts only, credit account errors |
 | `ConsoleInputTest` | reading names, amounts with `.` or `,`, and account types |
 | `ConsoleMenuTest` | how the menu is printed and how a choice is read, invalid ones included |
 | `MainTest` | complete sessions: lines are fed to `main()` as keyboard input and the printed output is checked |
@@ -210,3 +235,4 @@ When a check fails, the code throws an exception: `InsufficientFundsException`, 
 
 - Everything is kept in memory. Accounts and history are lost when the program exits, and numbering starts again from `ACC-1`.
 - Interest changes the balance but isn't recorded in the transaction history.
+- The credit limit is fixed at 1,500 for every credit account, and *List accounts* shows only the balance, not the spending limit.
