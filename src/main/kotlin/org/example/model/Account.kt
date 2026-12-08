@@ -93,8 +93,8 @@ class CreditAccount(id: String, owner: String) : Account(id, owner) {
         if (amount > totalAvailable) {
             throw InsufficientFundsException(
                 accountId = id,
-                requested = amount + spendingLimit,
-                available = balance
+                requested = amount,
+                available = balance + spendingLimit
             )
         }
 
