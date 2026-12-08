@@ -4,6 +4,8 @@ import org.example.exception.InsufficientFundsException
 import java.math.BigDecimal
 import java.math.RoundingMode
 
+enum class AccountType { CHECKING, SAVINGS }
+
 abstract class Account(val id: String, val owner: String) {
     var balance: BigDecimal = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_EVEN)
         protected set
