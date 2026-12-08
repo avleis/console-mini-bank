@@ -4,13 +4,13 @@ import org.example.exception.InsufficientFundsException
 import java.math.BigDecimal
 import java.math.RoundingMode
 
-enum class AccountType { CHECKING, SAVINGS }
+enum class AccountType { CHECKING, SAVINGS, CREDIT }
 
 abstract class Account(val id: String, val owner: String) {
-    var balance: BigDecimal = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_EVEN)
+    var balance: BigDecimal = BigDecimal.ZERO.toMoney()
         protected set
 
-    private fun validateAmount(amount: BigDecimal) {
+    protected fun validateAmount(amount: BigDecimal) {
         if (amount <= BigDecimal.ZERO) {
             throw IllegalArgumentException("Amount must be positive, got $amount")
         }
@@ -24,12 +24,16 @@ abstract class Account(val id: String, val owner: String) {
         }
     }
 
-    fun deposit(amount: BigDecimal) {
-        validateAmount(amount)
-        balance = (balance + amount).setScale(2, RoundingMode.HALF_EVEN)
+    open fun checkBalance() : String {
+        return "$balance"
     }
 
-    fun withdraw(amount: BigDecimal) {
+    open fun deposit(amount: BigDecimal) {
+        validateAmount(amount)
+        balance = (balance + amount).toMoney()
+    }
+
+    open fun withdraw(amount: BigDecimal) {
         validateAmount(amount)
 
         if (amount > balance) {
@@ -40,8 +44,11 @@ abstract class Account(val id: String, val owner: String) {
             )
         }
 
-        balance = (balance - amount).setScale(2, RoundingMode.HALF_EVEN)
+        balance = (balance - amount).toMoney()
     }
+
+    protected fun BigDecimal.toMoney(): BigDecimal =
+        this.setScale(2, RoundingMode.HALF_EVEN)
 
     override fun toString() = "Owner: $owner, ID: $id, Balance: $balance"
 }
@@ -54,6 +61,37 @@ class SavingsAccount(id: String, owner: String, val interestRate: BigDecimal) : 
     }
 
     fun applyInterest() {
-        balance = (balance + balance * interestRate).setScale(2, RoundingMode.HALF_EVEN)
+        balance = (balance + balance * interestRate).toMoney()
+    }
+}
+
+class CreditAccount(id: String, owner: String) : Account(id, owner) {
+    var spendingLimit: BigDecimal = BigDecimal("1500").setScale(2, RoundingMode.HALF_EVEN)
+        private set
+
+    override fun checkBalance() : String {
+        return "$balance and Spending limit: ${spendingLimit.setScale(2, RoundingMode.HALF_EVEN)}"
+    }
+
+    override fun withdraw(amount: BigDecimal) {
+        validateAmount(amount)
+
+        val totalAvailable = (balance + spendingLimit).toMoney()
+
+        if (amount > totalAvailable) {
+            throw InsufficientFundsException(
+                accountId = id,
+                requested = amount + spendingLimit,
+                available = balance
+            )
+        }
+
+        if (balance >= amount) {
+            balance = (balance - amount).toMoney()
+        } else {
+            val remainingAmount = amount - balance
+            balance = BigDecimal.ZERO.toMoney()
+            spendingLimit = (spendingLimit - remainingAmount).toMoney()
+        }
     }
 }
