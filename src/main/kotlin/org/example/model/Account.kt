@@ -66,11 +66,23 @@ class SavingsAccount(id: String, owner: String, val interestRate: BigDecimal) : 
 }
 
 class CreditAccount(id: String, owner: String) : Account(id, owner) {
-    var spendingLimit: BigDecimal = BigDecimal("1500").setScale(2, RoundingMode.HALF_EVEN)
+    val creditLimit = BigDecimal("1500").toMoney()
+
+    var spendingLimit: BigDecimal = creditLimit
         private set
 
     override fun checkBalance() : String {
-        return "$balance and Spending limit: ${spendingLimit.setScale(2, RoundingMode.HALF_EVEN)}"
+        return "$balance and Spending limit: ${spendingLimit.toMoney()}"
+    }
+
+    override fun deposit(amount: BigDecimal) {
+        validateAmount(amount)
+
+        val debt = creditLimit - spendingLimit
+        val repayment = amount.min(debt)
+
+        spendingLimit = (spendingLimit + repayment).toMoney()
+        balance = (balance + amount - repayment).toMoney()
     }
 
     override fun withdraw(amount: BigDecimal) {
