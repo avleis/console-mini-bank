@@ -15,12 +15,14 @@ class BankTest {
     private lateinit var bank: Bank
     private lateinit var anya: String  // checking
     private lateinit var borya: String // savings, 5%
+    private lateinit var credit: String // credit, limit 1500
 
     @BeforeTest
     fun setUp() {
         bank = Bank()
         anya = bank.openAccount(AccountType.CHECKING, "Anya")
         borya = bank.openAccount(AccountType.SAVINGS, "Borya")
+        credit = bank.openAccount(AccountType.CREDIT, "Vika")
     }
 
     // --- opening accounts ---
@@ -29,13 +31,14 @@ class BankTest {
     fun `account ids are sequential`() {
         assertEquals("ACC-1", anya)
         assertEquals("ACC-2", borya)
-        assertEquals("ACC-3", bank.openAccount(AccountType.CHECKING, "Vika"))
+        assertEquals("ACC-3", credit)
+        assertEquals("ACC-4", bank.openAccount(AccountType.CHECKING, "Gleb"))
     }
 
     @Test
     fun `new account has zero balance`() {
-        assertEquals(BigDecimal("0.00"), bank.balanceOf(anya))
-        assertEquals(BigDecimal("0.00"), bank.balanceOf(borya))
+        assertEquals("0.00", bank.balanceOf(anya))
+        assertEquals("0.00", bank.balanceOf(borya))
     }
 
     @Test
@@ -43,7 +46,8 @@ class BankTest {
         assertEquals(
             "Bank accounts:\n" +
                 "Owner: Anya, ID: ACC-1, Balance: 0.00\n" +
-                "Owner: Borya, ID: ACC-2, Balance: 0.00",
+                "Owner: Borya, ID: ACC-2, Balance: 0.00\n" +
+                "Owner: Vika, ID: ACC-3, Balance: 0.00",
             bank.toString()
         )
     }
@@ -73,7 +77,7 @@ class BankTest {
         bank.deposit(anya, BigDecimal("100"))
         bank.withdraw(anya, BigDecimal("30"))
 
-        assertEquals(BigDecimal("70.00"), bank.balanceOf(anya))
+        assertEquals("70.00", bank.balanceOf(anya))
         assertEquals(
             listOf(Deposit(anya, BigDecimal("100")), Withdraw(anya, BigDecimal("30"))),
             bank.getTransactionHistory(anya)
@@ -86,7 +90,7 @@ class BankTest {
 
         assertFailsWith<InsufficientFundsException> { bank.withdraw(anya, BigDecimal("150")) }
 
-        assertEquals(BigDecimal("50.00"), bank.balanceOf(anya))
+        assertEquals("50.00", bank.balanceOf(anya))
         assertEquals(listOf<Transaction>(Deposit(anya, BigDecimal("50"))), bank.getTransactionHistory(anya))
     }
 
@@ -105,8 +109,8 @@ class BankTest {
 
         bank.transfer(anya, borya, BigDecimal("40"))
 
-        assertEquals(BigDecimal("60.00"), bank.balanceOf(anya))
-        assertEquals(BigDecimal("40.00"), bank.balanceOf(borya))
+        assertEquals("60.00", bank.balanceOf(anya))
+        assertEquals("40.00", bank.balanceOf(borya))
         val transfer = Transfer(anya, borya, BigDecimal("40"))
         assertEquals(transfer, bank.getTransactionHistory(anya).last())
         assertEquals(listOf<Transaction>(transfer), bank.getTransactionHistory(borya))
@@ -118,7 +122,7 @@ class BankTest {
 
         assertFailsWith<IllegalArgumentException> { bank.transfer(anya, anya, BigDecimal("10")) }
 
-        assertEquals(BigDecimal("100.00"), bank.balanceOf(anya))
+        assertEquals("100.00", bank.balanceOf(anya))
     }
 
     @Test
@@ -127,8 +131,8 @@ class BankTest {
 
         assertFailsWith<InsufficientFundsException> { bank.transfer(anya, borya, BigDecimal("50")) }
 
-        assertEquals(BigDecimal("10.00"), bank.balanceOf(anya))
-        assertEquals(BigDecimal("0.00"), bank.balanceOf(borya))
+        assertEquals("10.00", bank.balanceOf(anya))
+        assertEquals("0.00", bank.balanceOf(borya))
         assertTrue(bank.getTransactionHistory(borya).isEmpty())
     }
 
@@ -142,8 +146,8 @@ class BankTest {
             }
         }
 
-        assertEquals(BigDecimal("100.00"), bank.balanceOf(anya))
-        assertEquals(BigDecimal("0.00"), bank.balanceOf(borya))
+        assertEquals("100.00", bank.balanceOf(anya))
+        assertEquals("0.00", bank.balanceOf(borya))
         assertTrue(bank.getTransactionHistory(borya).isEmpty())
     }
 
@@ -153,7 +157,7 @@ class BankTest {
 
         assertFailsWith<AccountNotFoundException> { bank.transfer(anya, "ACC-99", BigDecimal("10")) }
 
-        assertEquals(BigDecimal("100.00"), bank.balanceOf(anya))
+        assertEquals("100.00", bank.balanceOf(anya))
     }
 
     // --- history and describe ---
@@ -187,10 +191,68 @@ class BankTest {
     fun `applyInterestToAll affects only savings accounts`() {
         bank.deposit(anya, BigDecimal("100"))
         bank.deposit(borya, BigDecimal("100"))
+        bank.deposit(credit, BigDecimal("100"))
 
         bank.applyInterestToAll()
 
-        assertEquals(BigDecimal("100.00"), bank.balanceOf(anya))
-        assertEquals(BigDecimal("105.00"), bank.balanceOf(borya))
+        assertEquals("100.00", bank.balanceOf(anya))
+        assertEquals("105.00", bank.balanceOf(borya))
+        assertEquals("100.00 and Spending limit: 1500.00", bank.balanceOf(credit))
+    }
+
+    // --- credit ---
+
+    @Test
+    fun `balanceOf credit account shows balance and limit`() {
+        assertEquals("0.00 and Spending limit: 1500.00", bank.balanceOf(credit))
+    }
+
+    @Test
+    fun `withdraw above limit throws, changes nothing and is not recorded`() {
+        assertFailsWith<InsufficientFundsException> { bank.withdraw(credit, BigDecimal("1500.01")) }
+
+        assertEquals("0.00 and Spending limit: 1500.00", bank.balanceOf(credit))
+        assertTrue(bank.getTransactionHistory(credit).isEmpty())
+    }
+
+    @Test
+    fun `invalid withdraw amount is rejected and not recorded`() {
+        for (amount in listOf("0", "-10", "1.001")) {
+            assertFailsWith<IllegalArgumentException>("amount $amount") {
+                bank.withdraw(credit, BigDecimal(amount))
+            }
+        }
+
+        assertEquals("0.00 and Spending limit: 1500.00", bank.balanceOf(credit))
+        assertTrue(bank.getTransactionHistory(credit).isEmpty())
+    }
+
+    @Test
+    fun `transfer from credit within limit is allowed`() {
+        bank.transfer(credit, anya, BigDecimal("200"))
+
+        assertEquals("0.00 and Spending limit: 1300.00", bank.balanceOf(credit))
+        assertEquals("200.00", bank.balanceOf(anya))
+        assertEquals(listOf<Transaction>(Transfer(credit, anya, BigDecimal("200"))), bank.getTransactionHistory(credit))
+    }
+
+    @Test
+    fun `transfer from credit above limit throws and changes nothing`() {
+        assertFailsWith<InsufficientFundsException> { bank.transfer(credit, anya, BigDecimal("1600")) }
+
+        assertEquals("0.00 and Spending limit: 1500.00", bank.balanceOf(credit))
+        assertEquals("0.00", bank.balanceOf(anya))
+        assertTrue(bank.getTransactionHistory(credit).isEmpty())
+        assertTrue(bank.getTransactionHistory(anya).isEmpty())
+    }
+
+    @Test
+    fun `transfer to credit account repays used limit`() {
+        bank.withdraw(credit, BigDecimal("300")) // limit: 1200.00
+        bank.deposit(anya, BigDecimal("300"))
+
+        bank.transfer(anya, credit, BigDecimal("300"))
+
+        assertEquals("0.00 and Spending limit: 1500.00", bank.balanceOf(credit))
     }
 }

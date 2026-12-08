@@ -20,6 +20,10 @@ class Bank {
             AccountType.SAVINGS -> {
                 SavingsAccount(id, owner, BigDecimal("0.05"))
             }
+
+            AccountType.CREDIT -> {
+                CreditAccount(id, owner)
+            }
         }
         accounts[id] = account
         return id
@@ -27,7 +31,7 @@ class Bank {
 
     private fun findAccount(id: String): Account = accounts[id] ?: throw AccountNotFoundException(id)
 
-    fun balanceOf(id: String): BigDecimal = findAccount(id).balance
+    fun balanceOf(id: String): String = findAccount(id).checkBalance()
 
     fun deposit(id: String, amount: BigDecimal) {
         findAccount(id).deposit(amount)
