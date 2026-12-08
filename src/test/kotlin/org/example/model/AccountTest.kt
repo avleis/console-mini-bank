@@ -169,4 +169,169 @@ class AccountTest {
             SavingsAccount("ACC-2", "Borya", BigDecimal("-0.01"))
         }
     }
+
+    // --- credit ---
+
+    private fun credit(balance: String? = null) = CreditAccount("ACC-1", "Anya").apply {
+        if (balance != null) deposit(BigDecimal(balance))
+    }
+
+    private fun CreditAccount.assertState(balance: String, limit: String) {
+        assertEquals(BigDecimal(balance), this.balance, "balance")
+        assertEquals(BigDecimal(limit), spendingLimit, "spending limit")
+    }
+
+    // --- credit: creation ---
+
+    @Test
+    fun `new credit account starts with 0_00 balance and 1500_00 limit`() {
+        credit().assertState("0.00", "1500.00")
+    }
+
+    @Test
+    fun `checkBalance shows balance and spending limit`() {
+        assertEquals("10.00 and Spending limit: 1500.00", credit("10").checkBalance())
+    }
+
+    // --- credit: invalid amounts ---
+
+    @Test
+    fun `withdraw of zero, negative or thousandths is rejected and changes nothing`() {
+        val account = credit("10")
+
+        for (amount in listOf("0", "0.00", "-1", "1.005")) {
+            assertFailsWith<IllegalArgumentException>("amount $amount") {
+                account.withdraw(BigDecimal(amount))
+            }
+        }
+        account.assertState("10.00", "1500.00")
+    }
+
+    @Test
+    fun `withdraw above 1,000,000,000 is rejected with IllegalArgumentException`() {
+        val account = credit()
+
+        assertFailsWith<IllegalArgumentException> {
+            account.withdraw(BigDecimal("1000000000.01"))
+        }
+        account.assertState("0.00", "1500.00")
+    }
+
+    // --- credit: insufficient funds ---
+
+    @Test
+    fun `withdraw of exactly balance plus limit is allowed`() {
+        val account = credit("100")
+
+        account.withdraw(BigDecimal("1600"))
+
+        account.assertState("0.00", "0.00")
+    }
+
+    @Test
+    fun `withdraw one cent above balance plus limit throws and changes nothing`() {
+        val account = credit("100")
+
+        assertFailsWith<InsufficientFundsException> {
+            account.withdraw(BigDecimal("1600.01"))
+        }
+        account.assertState("100.00", "1500.00")
+    }
+
+    @Test
+    fun `withdraw after limit is exhausted throws and changes nothing`() {
+        val account = credit()
+        account.withdraw(BigDecimal("1500"))
+
+        assertFailsWith<InsufficientFundsException> {
+            account.withdraw(BigDecimal("0.01"))
+        }
+        account.assertState("0.00", "0.00")
+    }
+
+    @Test
+    fun `InsufficientFundsException reports requested amount as is`() {
+        val account = credit("50")
+
+        val error = assertFailsWith<InsufficientFundsException> {
+            account.withdraw(BigDecimal("2000"))
+        }
+
+        assertEquals("ACC-1", error.accountId)
+        assertEquals(BigDecimal("2000"), error.requested)
+    }
+
+    @Test
+    fun `InsufficientFundsException reports balance plus limit as available`() {
+        val account = credit("50")
+
+        val error = assertFailsWith<InsufficientFundsException> {
+            account.withdraw(BigDecimal("2000"))
+        }
+
+        assertEquals(BigDecimal("1550.00"), error.available)
+    }
+
+    @Test
+    fun `InsufficientFundsException message uses requested amount and total available`() {
+        val account = credit("50")
+
+        val error = assertFailsWith<InsufficientFundsException> {
+            account.withdraw(BigDecimal("2000"))
+        }
+
+        assertEquals(
+            "Insufficient funds on account ACC-1: requested 2000, available 1550.00",
+            error.message
+        )
+    }
+
+    @Test
+    fun `InsufficientFundsException after partial use of limit reports remaining limit`() {
+        val account = credit()
+        account.withdraw(BigDecimal("1000")) // limit left: 500.00
+
+        val error = assertFailsWith<InsufficientFundsException> {
+            account.withdraw(BigDecimal("600"))
+        }
+
+        assertEquals(BigDecimal("600"), error.requested)
+        assertEquals(BigDecimal("500.00"), error.available)
+    }
+
+    // --- credit: repaying used credit ---
+
+    @Test
+    fun `deposit after using credit restores the spending limit first`() {
+        val account = credit()
+        account.withdraw(BigDecimal("100")) // limit: 1400.00
+
+        account.deposit(BigDecimal("100"))
+
+        account.assertState("0.00", "1500.00")
+    }
+
+    @Test
+    fun `deposit larger than debt restores limit and puts the rest on balance`() {
+        val account = credit()
+        account.withdraw(BigDecimal("100")) // limit: 1400.00
+
+        account.deposit(BigDecimal("150"))
+
+        account.assertState("50.00", "1500.00")
+    }
+
+    @Test
+    fun `money cannot exceed initial limit after repay and withdraw cycle`() {
+        val account = credit()
+        account.withdraw(BigDecimal("1500")) // limit: 0.00
+        account.deposit(BigDecimal("1500"))  // debt repaid
+
+        // after repaying the debt the client again has exactly 1500 available, not more
+        account.withdraw(BigDecimal("1500"))
+
+        assertFailsWith<InsufficientFundsException> {
+            account.withdraw(BigDecimal("0.01"))
+        }
+    }
 }

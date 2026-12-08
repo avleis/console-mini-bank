@@ -51,11 +51,17 @@ class ConsoleInputTest {
         assertEquals(AccountType.SAVINGS, run.result)
         assertTrue(run.output.contains("1 - CHECKING"))
         assertTrue(run.output.contains("2 - SAVINGS"))
+        assertTrue(run.output.contains("3 - CREDIT"))
+    }
+
+    @Test
+    fun `readTypeAccount returns credit for 3`() {
+        assertEquals(AccountType.CREDIT, withConsole("3") { readTypeAccount() }.result)
     }
 
     @Test
     fun `readTypeAccount throws on unknown number`() {
-        assertFailsWith<IllegalArgumentException> { withConsole("3") { readTypeAccount() } }
+        assertFailsWith<IllegalArgumentException> { withConsole("4") { readTypeAccount() } }
         assertFailsWith<IllegalArgumentException> { withConsole("0") { readTypeAccount() } }
     }
 
