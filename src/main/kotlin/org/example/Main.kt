@@ -39,16 +39,19 @@ fun main() {
                     val id = bank.openAccount(type, owner)
                     println("Opened $type account $id for $owner")
                 }
+
                 "Deposit" -> {
                     val id = readText("Account ID: ")
                     bank.deposit(id, readAmount())
                     println("Done. Balance of $id: ${bank.balanceOf(id)}")
                 }
+
                 "Withdraw" -> {
                     val id = readText("Account ID: ")
                     bank.withdraw(id, readAmount())
                     println("Done. Balance of $id: ${bank.balanceOf(id)}")
                 }
+
                 "Transfer" -> {
                     val fromId = readText("From account ID: ")
                     val toId = readText("To account ID: ")
@@ -56,20 +59,24 @@ fun main() {
                     bank.transfer(fromId, toId, amount)
                     println("Done. From: $fromId. Amount: $amount -> $toId: ${bank.balanceOf(toId)}")
                 }
+
                 "Balance" -> {
                     val id = readText("Account ID: ")
                     println("Balance of $id: ${bank.balanceOf(id)}")
                 }
+
                 "Transaction history" -> {
                     val id = readText("Account ID: ")
                     val history = bank.getTransactionHistory(id)
                     if (history.isEmpty()) println("No transactions for $id")
                     else history.forEach { println(bank.describe(it)) }
                 }
+
                 "Apply interest" -> {
                     bank.applyInterestToAll()
                     println("Interest applied to all savings accounts.")
                 }
+
                 "List accounts" -> println(bank)
             }
         } catch (e: InsufficientFundsException) {
@@ -79,5 +86,7 @@ fun main() {
         } catch (e: IllegalArgumentException) {
             println("Error: ${e.message}")
         }
+
+        mainMenu.pause()
     }
 }

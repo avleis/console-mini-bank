@@ -20,6 +20,9 @@ class ConsoleMenu(
     }
 
     fun choose(prompt: String = "Choose option: "): String {
+        print("\u001b[H\u001b[2J")
+        System.out.flush()
+
         showMenu()
 
         while (true) {
@@ -34,5 +37,10 @@ class ConsoleMenu(
                 println(e.message)
             }
         }
+    }
+
+    fun pause() {
+        print("\nPress Enter to continue... ")
+        readlnOrNull()
     }
 }
