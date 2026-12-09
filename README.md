@@ -34,18 +34,20 @@ You can also open the project in IntelliJ IDEA and run `main()` in `src/main/kot
 | 5 | Balance | account number | the current balance; for a credit account also the spending limit left |
 | 6 | Transaction history | account number | the account's deposits, withdrawals and transfers, oldest first |
 | 7 | Apply interest | nothing | 5% is added to every savings account |
-| 8 | List accounts | nothing | every account with its owner and balance |
+| 8 | List accounts | nothing | every account with its owner, type and balance |
 | 0 | Exit | nothing | the program ends |
+
+After each action the program waits for Enter, then clears the screen and shows the menu again.
 
 A wrong entry doesn't stop the program. Letters instead of an amount, an unknown account number or a transfer the balance can't cover print a message, and the menu comes back.
 
 ### Example session
 
-The program prints the menu again after every action. Here it is shown once, and what the user typed follows each prompt.
+The program waits for Enter after every action, then clears the screen and prints the menu again. Here the menu is shown once and the `Press Enter to continue...` lines are left out; what the user typed follows each prompt.
 
 ```text
-Console Bank
-─────────────────────────
+───── Console Bank ─────
+────────────────────────
 1 - Open account
 2 - Deposit
 3 - Withdraw
@@ -55,7 +57,7 @@ Console Bank
 7 - Apply interest
 8 - List accounts
 0 - Exit
-─────────────────────────
+────────────────────────
 Choose option: 1
 1 - CHECKING
 2 - SAVINGS
@@ -104,8 +106,8 @@ Interest applied to all savings accounts.
 
 Choose option: 8
 Bank accounts:
-Owner: Anya, ID: ACC-1, Balance: 60.00
-Owner: Borya, ID: ACC-2, Balance: 42.00
+Owner: Anya, Type: CHECKING, ID: ACC-1, Balance: 60.00
+Owner: Borya, Type: SAVINGS, ID: ACC-2, Balance: 42.00
 
 Choose option: 0
 Goodbye!
@@ -150,7 +152,7 @@ src/main/kotlin/org/example/
 ├── exception/
 │   └── Exceptions.kt     InsufficientFundsException, AccountNotFoundException
 └── ui/
-    ├── ConsoleMenu.kt    prints the menu and reads a valid choice
+    ├── ConsoleMenu.kt    clears the screen, prints the menu, reads a choice, waits for Enter
     └── ConsoleInput.kt   reads names, amounts and account types
 src/test/kotlin/org/example/   tests, in the same packages
 ```
@@ -172,6 +174,7 @@ classDiagram
         <<abstract>>
         +id: String
         +owner: String
+        +type: AccountType
         +balance: BigDecimal
         +checkBalance() String
         +deposit(amount)
@@ -235,4 +238,5 @@ When a check fails, the code throws an exception: `InsufficientFundsException`, 
 
 - Everything is kept in memory. Accounts and history are lost when the program exits, and numbering starts again from `ACC-1`.
 - Interest changes the balance but isn't recorded in the transaction history.
-- The credit limit is fixed at 1,500 for every credit account, and *List accounts* shows only the balance, not the spending limit.
+- `CreditAccount` takes a credit limit (1,500 by default), but the menu has no way to set it, so every credit account opened from the menu gets 1,500.
+- *List accounts* shows only the balance of a credit account, not the spending limit left.
