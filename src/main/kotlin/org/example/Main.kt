@@ -22,7 +22,7 @@ val menuOption = listOf(
 
 fun main() {
     val bank = Bank()
-    val mainMenu = ConsoleMenu("Console Bank", menuOption)
+    val mainMenu = ConsoleMenu("───── Console Bank ─────", menuOption)
 
     while (true) {
         val input = mainMenu.choose()

@@ -10,7 +10,7 @@ class ConsoleMenu(
             println(title)
         }
 
-        val line = "─".repeat(maxOf(title.length, 25))
+        val line = "─".repeat(maxOf(title.length, 24))
         println(line)
         options.forEachIndexed { index, option ->
             println("${index + 1} - $option")
