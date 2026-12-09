@@ -6,7 +6,7 @@ import java.math.RoundingMode
 
 enum class AccountType { CHECKING, SAVINGS, CREDIT }
 
-abstract class Account(val id: String, val owner: String) {
+abstract class Account(val id: String, val owner: String, val type: AccountType) {
     var balance: BigDecimal = BigDecimal.ZERO.toMoney()
         protected set
 
@@ -24,7 +24,7 @@ abstract class Account(val id: String, val owner: String) {
         }
     }
 
-    open fun checkBalance() : String {
+    open fun checkBalance(): String {
         return "$balance"
     }
 
@@ -50,12 +50,13 @@ abstract class Account(val id: String, val owner: String) {
     protected fun BigDecimal.toMoney(): BigDecimal =
         this.setScale(2, RoundingMode.HALF_EVEN)
 
-    override fun toString() = "Owner: $owner, ID: $id, Balance: $balance"
+    override fun toString() = "Owner: $owner, Type: $type, ID: $id, Balance: $balance"
 }
 
-class CheckingAccount(id: String, owner: String) : Account(id, owner)
+class CheckingAccount(id: String, owner: String, type: AccountType = AccountType.CHECKING) : Account(id, owner, type)
 
-class SavingsAccount(id: String, owner: String, val interestRate: BigDecimal) : Account(id, owner) {
+class SavingsAccount(id: String, owner: String, val interestRate: BigDecimal, type: AccountType = AccountType.SAVINGS) :
+    Account(id, owner, type) {
     init {
         require(interestRate >= BigDecimal.ZERO) { "Interest rate must be non-negative, got $interestRate" }
     }
@@ -65,13 +66,18 @@ class SavingsAccount(id: String, owner: String, val interestRate: BigDecimal) : 
     }
 }
 
-class CreditAccount(id: String, owner: String) : Account(id, owner) {
-    val creditLimit = BigDecimal("1500").toMoney()
+class CreditAccount(
+    id: String,
+    owner: String,
+    type: AccountType = AccountType.CREDIT,
+    creditLimit: BigDecimal = BigDecimal("1500")
+) : Account(id, owner, type) {
+    val creditLimit = creditLimit.toMoney()
 
     var spendingLimit: BigDecimal = creditLimit
         private set
 
-    override fun checkBalance() : String {
+    override fun checkBalance(): String {
         return "$balance and Spending limit: ${spendingLimit.toMoney()}"
     }
 
